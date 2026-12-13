@@ -5,8 +5,7 @@
 // la guía. Si la persona pidió reducir el movimiento, empieza detenido y lo reproduce ella.
 import { state } from '../../core/state.js';
 import { $, el } from '../../shared/dom.js';
-
-const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+import { prefersReducedMotion } from '../../shared/motion.js';
 
 const guide = () => $('helpPanel');
 const content = () => $('helpBody');
@@ -68,7 +67,7 @@ function showMedia(figure) {
     if (figure.dataset.visible) return;
     figure.dataset.visible = 'true';
     stop(figure);
-    if (!reducedMotion?.matches) play(figure);
+    if (!prefersReducedMotion()) play(figure);
 }
 
 function hideMedia(figure) {
