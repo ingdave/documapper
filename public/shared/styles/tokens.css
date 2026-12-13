@@ -18,7 +18,6 @@
     --panel: #ffffff;
     --panel-soft: #f5f8f7;
     --warn: #7a4a00;
-    --error: #a3221b;
     --error-soft: #fdebe9;
 
     /* Azul de marca: nombre DocuMapper, paso actual y botón principal */
@@ -103,7 +102,6 @@
     --panel: #171f1c;
     --panel-soft: #1d2723;
     --warn: #f0b955;
-    --error: #ff8a80;
     --error-soft: #3b1714;
 
     /* El azul de marca es casi negro sobre fondo oscuro: aquí se aclara */

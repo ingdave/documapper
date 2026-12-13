@@ -5,7 +5,7 @@
 // Cambia PROGRESS_SCHEMA si cambia la forma de lo guardado: lo anterior se descarta
 export const PROGRESS_SCHEMA = 1;
 export const PROGRESS_TTL_MS = 8 * 60 * 60 * 1000;
-export const PROGRESS_DB = 'documapper-avance';
+const PROGRESS_DB = 'documapper-avance';
 const STORE = 'avance';
 const KEY = 'actual';
 

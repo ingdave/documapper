@@ -7,11 +7,12 @@ const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'
 // Con GSAP, <html class="gsap">: el CSS apaga las animaciones que GSAP reemplaza
 if (globalThis.gsap) globalThis.document?.documentElement.classList.add('gsap');
 
+// La persona pidió reducir el movimiento: solo se anima lo que sea imprescindible
+export const prefersReducedMotion = () => Boolean(reducedMotion?.matches);
+
 // GSAP listo para usar, o null si no hay que animar
 export function motion() {
-    const gsap = globalThis.gsap;
-    if (!gsap || reducedMotion?.matches) return null;
-    return gsap;
+    return prefersReducedMotion() ? null : globalThis.gsap ?? null;
 }
 
 // Si un efecto empieza antes de que termine el anterior, el nuevo lo reemplaza

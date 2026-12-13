@@ -21,7 +21,7 @@ function loadScript(src) {
     });
 }
 
-export function loadPreviewLibs() {
+function loadPreviewLibs() {
     previewLibs ??= PREVIEW_LIBS
         .reduce((ready, lib) => ready.then(() => loadScript(lib)), Promise.resolve())
         .catch(error => {
