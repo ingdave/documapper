@@ -164,10 +164,11 @@ public/
 └── vendor/      Librerías y fuentes de terceros, servidas desde el propio dominio
 ```
 
-Dos reglas mantienen el orden, y una prueba automática las verifica (`test/frontend/architecture.test.js`):
+Tres reglas mantienen el orden, y una prueba automática las verifica (`test/frontend/architecture.test.js`):
 
 - Una funcionalidad solo importa de `core/` y `shared/`, nunca de otra funcionalidad. Cuando un paso afecta a otro, el cambio pasa por `core/workflow.js`.
 - `shared/` no depende de `core/` ni de `features/`.
+- Todo `export` lo usa otro archivo (o una prueba). Si nadie lo usa, es código muerto: se borra, o se le quita el `export`.
 
 ### Backend: organizado por capas
 

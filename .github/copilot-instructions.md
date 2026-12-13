@@ -39,6 +39,7 @@ Dependency rules, checked by `test/frontend/architecture.test.js`:
 
 - A feature imports from `core/` and `shared/`, never from another feature. When one step affects another, go through `core/workflow.js`.
 - `shared/` imports nothing from `core/` or `features/`.
+- Every `export` in `public/` is used by another file (tests count). An export nobody uses is dead code: delete it, or drop the `export` if it is only used inside its own file.
 
 ### Backend: `src/`, organized by layers
 
@@ -60,7 +61,7 @@ A request goes `routes → middlewares → controllers → services → integrat
 - **backend/pdf.test.js**: PDF conversion against a fake local ConvertAPI (`CONVERT_API_URL`). Tests never call the real service
 - **backend/headers.test.js**: Security headers, CSP, and that the page loads nothing from other domains
 - **backend/policy.test.js**: The policy page: headers, links from every step, content that matches the code, no absolute promises
-- **frontend/**: Browser modules tested with `node --test`, plus the dependency rules
+- **frontend/**: Browser modules tested with `node --test`, plus the dependency rules and the dead-export check
 
 ### End-to-end tests: `e2e/`
 
