@@ -1,0 +1,53 @@
+name: Version
+
+# En cada pull request hacia main sube la version (package.json y creditos de index.html).
+# Solo lo hace si el PR todavia no la cambio, asi que no sube de nuevo en cada push.
+# El nivel sale del titulo del PR: feat -> minor, "!:" o BREAKING -> major, lo demas -> patch.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: write
+
+jobs:
+  subir-version:
+    # Solo PR del mismo repositorio (las de forks no pueden escribir) y no las de Dependabot
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+          # Con el token por defecto, el commit del bot NO dispara el CI.
+          # Si exiges que pase "pruebas", crea el secreto VERSION_BOT_TOKEN: un token fine-grained con
+          # Contents: Read and write sobre este repositorio (Settings > Secrets and variables > Actions)
+          token: ${{ secrets.VERSION_BOT_TOKEN || github.token }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Subir la version si el PR todavia no la cambio
+        env:
+          BASE: ${{ github.base_ref }}
+          TITULO: ${{ github.event.pull_request.title }}
+        run: |
+          base=$(git show "origin/$BASE:package.json" | node -p "JSON.parse(fs.readFileSync(0,'utf8')).version")
+          actual=$(node -p "JSON.parse(fs.readFileSync('package.json','utf8')).version")
+          if [ "$base" != "$actual" ]; then
+            echo "La version ya cambio ($base -> $actual): no hago nada"
+            exit 0
+          fi
+          case "$TITULO" in
+            *'!:'*|*BREAKING*) nivel=major ;;
+            feat*) nivel=minor ;;
+            *) nivel=patch ;;
+          esac
+          nueva=$(node scripts/bump-version.mjs "$nivel")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json public/index.html
+          git commit -m "chore(version): subo la version a $nueva"
+          git push
