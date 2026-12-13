@@ -62,6 +62,19 @@ A request goes `routes → middlewares → controllers → services → integrat
 - **backend/policy.test.js**: The policy page: headers, links from every step, content that matches the code, no absolute promises
 - **frontend/**: Browser modules tested with `node --test`, plus the dependency rules
 
+### End-to-end tests: `e2e/`
+
+Playwright drives a real Chrome through the whole app with the example files from `public/assets/ejemplos/`. It lives outside `test/` on purpose: `node --test` runs every file inside a `test` folder and would try to execute the specs.
+
+- **base.js**: The shared `test` (fails on any uncaught page error), the example files and the repeated steps. Selectors are the ids of `public/index.html`
+- **flujo-completo.spec.js**: The five steps from Excel to the downloaded ZIP, checking the content of the `.docx` files
+- **archivos-invalidos.spec.js**: Bad files, locked steps and repeated file names. The group «el primer archivo no sirve» is marked `test.fail()` on purpose: a known bug (see the comment in the file). Remove `test.fail()` when it is fixed
+- **consentimiento.spec.js**: Nothing is read before the privacy notice is accepted, and the version bump asks again
+- **avance-guardado.spec.js**: The saved progress (IndexedDB) only exists with the optional checkbox, and «Empezar de nuevo» deletes it
+- **pdf.spec.js**: PDF conversion with `/api/pdf` intercepted in the browser: it asks first, sends the notice version and the neutral name, never the real one
+
+To check that something does NOT happen (nothing was read, nothing was sent) use `darMargen(page)` first: «it did not happen» is true at once, so without waiting the check proves nothing.
+
 ## Development Commands
 
 Requires Node.js 18.12+ and the pnpm version set in `packageManager` (`package.json`).
@@ -70,6 +83,8 @@ Requires Node.js 18.12+ and the pnpm version set in `packageManager` (`package.j
 pnpm install --frozen-lockfile
 pnpm start       # http://localhost:3000 (or PORT)
 pnpm test
+pnpm exec playwright install chromium   # once, to download the browser for the E2E tests
+pnpm test:e2e    # E2E on its own port (3100); E2E_CHANNEL=chrome uses the installed Chrome instead
 pnpm run vendor  # after updating xlsx, pizzip or docxtemplater
 pnpm audit
 ```
@@ -80,7 +95,7 @@ Use pnpm only: add packages with `pnpm add <package>`, commit `pnpm-lock.yaml`, 
 
 - **Browser**: SheetJS (xlsx), docxtemplater, pizzip
 - **Backend**: Node.js (JavaScript ES modules), Express, multer
-- **Tests**: `node --test`; exceljs is a dev dependency used only to build test workbooks
+- **Tests**: `node --test`; exceljs is a dev dependency used only to build test workbooks. End-to-end: Playwright (`@playwright/test`, dev dependency)
 - **PDF conversion**: ConvertAPI, configured with the `CONVERT_API_SECRET` environment variable (never commit it)
 - **Frontend**: HTML, CSS, JavaScript and Bootstrap, all served from `public/vendor/`
 
