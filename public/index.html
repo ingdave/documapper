@@ -146,7 +146,7 @@
             </div>
 
             <nav aria-label="Pasos para generar documentos">
-                <ol class="steps" id="stepNav">
+                <ol class="steps">
                     <li>
                         <button type="button" class="step-link" data-step="1">
                             <span class="step-mark" aria-hidden="true"></span>
@@ -205,13 +205,14 @@
                     <svg class="side-icon" viewBox="0 0 24 29" fill="currentColor" aria-hidden="true"><path d="M22.8675 4.78472C22.1325 3.75377 21.0964 2.98359 19.8976 2.58334L12.3795 0.066606C12.1325 -0.0182957 11.8675 -0.0182957 11.6205 0.066606L4.10241 2.5894C2.90964 2.98965 1.86747 3.75983 1.13253 4.79078C0.39759 5.81567 0 7.0528 0 8.32027V14.4999C0 23.639 11.0422 28.6845 11.512 28.8968C11.6687 28.9635 11.8313 28.9999 12 28.9999C12.1687 28.9999 12.3373 28.9635 12.488 28.8968C12.9578 28.6845 24 23.639 24 14.4999V8.32027C24 7.0528 23.6084 5.81567 22.8675 4.79078V4.78472ZM15.5723 13.7297C15.3012 14.2088 14.9157 14.6212 14.4458 14.9305C14.4458 14.9305 14.4398 14.9365 14.4337 14.9365C14.4217 14.9365 14.4157 14.9547 14.4036 14.9608C14.253 15.0578 13.759 15.4278 13.759 15.9129C13.759 16.204 13.9337 16.5436 14.4759 16.8893C14.7952 17.1015 14.988 17.3623 14.988 17.6473C14.988 18.0051 14.6747 18.3326 14.1807 18.5631L12.4699 19.4666L10.8976 18.6601C10.2711 18.4296 9.86145 18.0597 9.86145 17.6473C9.86145 17.3502 10.0723 17.0712 10.4217 16.859C10.4217 16.859 11.9277 15.925 10.3554 14.9123C9.43374 14.2876 8.83133 13.2688 8.83133 12.1105C8.83133 11.0735 9.30723 10.1517 10.0602 9.52102H10.0663C10.3614 9.27238 10.6988 9.07225 11.0663 8.93277L12.4639 8.11408L13.8434 8.96309C15.1084 9.4907 16 10.6975 16 12.1105C16 12.6988 15.8434 13.2446 15.5723 13.7297Z"/></svg><span>Política de privacidad</span>
                 </a>
                 <!-- Créditos: quién la hizo, su LinkedIn y, al final, los derechos con la app y su versión.
-                     Al cambiar de versión, cámbiala aquí, en los créditos de celular y en package.json -->
+                     La versión la sube sola scripts/bump-version.mjs en cada pull request hacia main
+                     (package.json y los dos créditos de esta página). Si la cambias a mano, cámbiala en los tres -->
                 <div class="credit credit-side">
-                    <p class="credit-author">Desarrollado por <a href="https://ingdave.github.io/Portafolio/" target="_blank" rel="noopener noreferrer">Ing David Tejada</a></p>
+                    <p class="credit-author">Desarrollado por <a href="https://ingdave.github.io/portafolio/" target="_blank" rel="noopener noreferrer">Ing David Tejada</a></p>
                     <div class="sharebuttons">
                         <a href="https://www.linkedin.com/in/datejad/" class="btn-linkedin" target="_blank" rel="noopener noreferrer"><i class="bi bi-linkedin" aria-hidden="true"></i><span>LinkedIn</span></a>
                     </div>
-                    <p class="credit-legal credit-copy">© 2026 <span class="credit-name">DocuMapper</span><span class="credit-version">v.2.2.1</span><br>Todos los derechos reservados.</p>
+                    <p class="credit-legal credit-copy">© 2026 <span class="credit-name">DocuMapper</span><span class="credit-version">v.2.2.2</span><br>Todos los derechos reservados.</p>
                 </div>
             </div>
         </aside>
@@ -287,7 +288,7 @@
                             <button type="button" class="btn btn-quiet" id="excelChange">Cambiar Excel</button>
                         </div>
                         <div class="notice notice-warn" id="excelWarning" hidden></div>
-                        <h2 class="block-title" id="excelTableTitle"></h2>
+                        <h2 class="block-title" id="excelTableTitle">Tus datos</h2>
                         <div class="table-wrap" tabindex="0" role="region" aria-labelledby="excelTableTitle">
                             <table class="data-table" id="excelTable"></table>
                         </div>
@@ -481,7 +482,7 @@
                 <!-- Paso 5: descargas -->
                 <section id="step5" aria-labelledby="stageTitle" hidden>
                     <div class="notice notice-warn" id="resultWarning" hidden></div>
-                    <div class="list-head" id="listHead">
+                    <div class="list-head">
                         <h2 class="block-title" id="fileListTitle">Documentos</h2>
                         <div class="list-tools">
                             <input type="search" id="fileFilter" class="form-control" placeholder="Buscar por nombre" aria-label="Buscar un documento por nombre">
@@ -498,12 +499,12 @@
 
                 <!-- En celular, los créditos van al final del contenido -->
                 <div class="credit credit-stage">
-                    <p class="credit-author">Desarrollado por <a href="https://ingdave.github.io/Portafolio/" target="_blank" rel="noopener noreferrer">Ing David Tejada</a></p>
+                    <p class="credit-author">Desarrollado por <a href="https://ingdave.github.io/portafolio/" target="_blank" rel="noopener noreferrer">Ing David Tejada</a></p>
                     <p class="credit-legal"><a href="privacidad.html">Política de tratamiento de datos</a></p>
                     <div class="sharebuttons">
                         <a href="https://www.linkedin.com/in/datejad/" class="btn-linkedin" target="_blank" rel="noopener noreferrer"><i class="bi bi-linkedin" aria-hidden="true"></i><span>LinkedIn</span></a>
                     </div>
-                    <p class="credit-legal credit-copy">© 2026 <span class="credit-name">DocuMapper</span><span class="credit-version">v.2.2.1</span><br>Todos los derechos reservados.</p>
+                    <p class="credit-legal credit-copy">© 2026 <span class="credit-name">DocuMapper</span><span class="credit-version">v.2.2.2</span><br>Todos los derechos reservados.</p>
                 </div>
             </div>
 

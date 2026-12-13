@@ -5,7 +5,7 @@ import { render } from './screen.js';
 import { lockReason } from './navigation.js';
 import { reconcileMappings } from '../features/mapping/mapping.js';
 import { fillFilenameColumns, getNaming, setNaming } from '../features/naming/naming.js';
-import { showExcel } from '../features/data/data.js';
+import { renderExcel } from '../features/data/data.js';
 import { showTemplate } from '../features/template/template.js';
 import { showToast } from '../shared/toast.js';
 import { wantsProgressSaved } from '../shared/consent.js';
@@ -56,7 +56,7 @@ export async function restoreProgress() {
     if (state.excel || state.word) return false;
 
     state.excel = saved.excel;
-    showExcel();
+    renderExcel();
     fillFilenameColumns();
     setNaming(saved.naming);
 

@@ -3,7 +3,7 @@ import { $, el } from './dom.js';
 import { withConsent, hasConsent } from './consent.js';
 
 // Tamaño máximo por archivo. Debe coincidir con maxArchivoMb en src/config/config.js
-export const MAX_FILE_MB = 25;
+const MAX_FILE_MB = 25;
 
 export const isTooBig = file => file.size > MAX_FILE_MB * 1024 * 1024;
 export const tooBigMessage = file => `«${file.name}» pesa más de ${MAX_FILE_MB} MB, el máximo permitido.`;

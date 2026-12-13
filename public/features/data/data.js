@@ -38,11 +38,11 @@ export function uploadExcel(file) {
     });
 }
 
-function renderExcel() {
+// Dibuja la hoja de cálculo que está en el estado: al cargarla y al recuperar el avance guardado
+export function renderExcel() {
     const { name, headers, rows, repeated } = state.excel;
     $('excelName').textContent = name;
     $('excelMeta').textContent = `${plural(rows.length, 'fila', 'filas')} y ${plural(headers.length, 'columna', 'columnas')}`;
-    $('excelTableTitle').textContent = 'Tus datos';
 
     $('excelWarning').hidden = repeated.length === 0;
     $('excelWarning').textContent = `Hay columnas con el mismo nombre (${repeated.join(', ')}), así que solo se usará la última de cada una, y si necesitas las demás, cámbiales el nombre y vuelve a cargar el Excel.`;
@@ -75,11 +75,6 @@ function renderExcel() {
         body.appendChild(line);
     });
     $('excelTable').replaceChildren(head, body);
-}
-
-// Vuelve a dibujar la hoja de cálculo que ya está en el estado (avance recuperado)
-export function showExcel() {
-    renderExcel();
 }
 
 export function guideExcel() {

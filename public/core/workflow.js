@@ -30,7 +30,7 @@ export function showDownloads() {
 }
 
 // ===== EMPEZAR DE NUEVO =====
-export function askReset() {
+function askReset() {
     bootstrap.Modal.getOrCreateInstance($('resetModal')).show();
 }
 

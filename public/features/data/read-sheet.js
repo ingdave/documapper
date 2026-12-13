@@ -1,8 +1,8 @@
 // Lee hojas de cálculo en el equipo del usuario: Excel, OpenDocument, Numbers, CSV y TSV
 import * as XLSX from 'xlsx';
 import { SHEET_EXTENSIONS } from './sheet-formats.js';
+import { isEmpty } from '../../shared/utils.js';
 
-export { SHEET_EXTENSIONS };
 const TEXT_EXTENSIONS = ['.csv', '.tsv'];
 // Estos formatos son archivos ZIP. Si no empiezan como ZIP, están dañados o protegidos con contraseña.
 // El .xls no se revisa: muchos sistemas exportan como .xls páginas HTML o texto, y SheetJS los lee.
@@ -12,7 +12,6 @@ const ZIP_SIGNATURE = 0x04034b50; // «PK\x03\x04»
 // Cuántas filas de datos se revisan para detectar el formato de cada columna
 const FORMAT_SCAN_ROWS = 5;
 
-const isBlank = value => value === null || value === undefined || value === '';
 const pad = number => String(number).padStart(2, '0');
 
 // Fecha como dd/mm/aa, sin zona horaria: se toma del número de serie de la hoja
@@ -20,33 +19,26 @@ function formatDate({ y, m, d }) {
   return `${pad(d)}/${pad(m)}/${String(y).slice(-2)}`;
 }
 
-// Detectar tipo de formato desde el formato de número de la celda
+// Cómo reconocer el formato de una columna a partir del formato de número de su celda.
+// Gana la primera regla que coincida: por eso «moneda» va antes que «miles».
+const FORMAT_RULES = [
+  ['percentage', /%/],
+  // Moneda: símbolo ($, €, £, ¥), código (COP, USD, EUR) o formato contable (empieza con _ y tiene #)
+  ['currency', /[$€£¥]|"(?:COP|USD|EUR)"|^_.*#/],
+  // Separador de miles sin símbolo de moneda: #,##0
+  ['thousands', /#,##0/]
+];
+
 function detectFormatType(numFmt) {
   if (!numFmt || numFmt === 'General') return null;
   const fmt = String(numFmt);
-  // Porcentaje: contiene %
-  if (/%/.test(fmt)) {
-    return 'percentage';
-  }
-  // Moneda: símbolos $, €, £, ¥ o formatos contables con _-$
-  if (/[$€£¥]/.test(fmt) || /_-.*\$/.test(fmt) || /"COP"|"USD"|"EUR"/.test(fmt)) {
-    return 'currency';
-  }
-  // Formato contable (empieza con _- y tiene #)
-  if (/^_/.test(fmt) && /#/.test(fmt)) {
-    return 'currency';
-  }
-  // Separador de miles sin símbolo de moneda: #,##0
-  if (/#,##0/.test(fmt)) {
-    return 'thousands';
-  }
-  return null;
+  return FORMAT_RULES.find(([, pattern]) => pattern.test(fmt))?.[0] ?? null;
 }
 
 // ===== Excel, OpenDocument y Numbers =====
 // Cada celda queda como { value, numFmt }. Los números se conservan como número para poder darles formato después.
 function readCell(cell, date1904) {
-  if (!cell || isBlank(cell.v)) return { value: '' };
+  if (!cell || isEmpty(cell.v)) return { value: '' };
 
   if (cell.t === 'n') {
     // Las fechas son números con formato de fecha
@@ -177,7 +169,7 @@ function buildResult(rows) {
   // Encabezados con su número de columna real: se saltan las celdas vacías
   const headerMap = [];
   (rows[0] || []).forEach((cell, col) => {
-    if (!isBlank(cell.value)) headerMap.push({ name: String(cell.value), col });
+    if (!isEmpty(cell.value)) headerMap.push({ name: String(cell.value), col });
   });
   const headers = headerMap.map(h => h.name);
 
@@ -186,7 +178,7 @@ function buildResult(rows) {
   rows.slice(1, 1 + FORMAT_SCAN_ROWS).forEach(row => {
     headerMap.forEach(({ name, col }) => {
       const cell = row[col];
-      if (columnFormats[name] || !cell || isBlank(cell.value)) return;
+      if (columnFormats[name] || !cell || isEmpty(cell.value)) return;
       const detectedFormat = detectFormatType(cell.numFmt);
       if (detectedFormat) columnFormats[name] = detectedFormat;
     });
@@ -205,13 +197,10 @@ function buildResult(rows) {
   return { headers, data, columnFormats };
 }
 
-export const UNSUPPORTED_MESSAGE = 'Formato no admitido, usa una hoja de cálculo: .xlsx, .xls, .ods o .csv.';
-export const UNREADABLE_MESSAGE = 'No pudimos leer este archivo, revisa que sea una hoja de cálculo válida y que no tenga contraseña.';
+const UNSUPPORTED_MESSAGE = 'Formato no admitido, usa una hoja de cálculo: .xlsx, .xls, .ods o .csv.';
+const UNREADABLE_MESSAGE = 'No pudimos leer este archivo, revisa que sea una hoja de cálculo válida y que no tenga contraseña.';
 
-export const extensionOf = name => {
-  const match = /\.[^.\/]+$/.exec(String(name));
-  return match ? match[0].toLowerCase() : '';
-};
+const extensionOf = name => /\.[^.\/]+$/.exec(String(name))?.[0].toLowerCase() ?? '';
 
 // Devuelve { headers, data, columnFormats }. Si no se puede leer, lanza un error con un mensaje para el usuario.
 export function leerHoja(nombre, contenido) {

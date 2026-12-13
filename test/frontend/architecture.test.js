@@ -52,3 +52,19 @@ test('shared no depende de core ni de features', () => {
     assert.ok(!['core', 'features'].includes(capa(destino)[0]), `${origen} importa ${path.relative(PUBLIC, destino)}`);
   }
 });
+
+// Un export que ningún otro archivo usa es código muerto, o una función que no hace falta publicar.
+// Se cuentan también las pruebas: algunas funciones se exportan solo para poder probarlas.
+test('cada export de public/ se usa en otro archivo', () => {
+  const archivos = [...modulos(PUBLIC), ...modulos(path.resolve('test'))]
+    .map(ruta => ({ ruta, codigo: fs.readFileSync(ruta, 'utf8') }));
+
+  for (const { ruta, codigo } of archivos.filter(archivo => archivo.ruta.startsWith(PUBLIC))) {
+    const exportados = [...codigo.matchAll(/^export\s+(?:async\s+)?(?:function\*?|const|let|class)\s+([\w$]+)/gm)].map(m => m[1]);
+    for (const nombre of exportados) {
+      const palabra = new RegExp(`(?<![\w$])${nombre.replace(/\$/g, '\$')}(?![\w$])`);
+      const loUsan = archivos.some(otro => otro.ruta !== ruta && palabra.test(otro.codigo));
+      assert.ok(loUsan, `${path.relative(PUBLIC, ruta)} exporta «${nombre}» y ningún otro archivo lo usa: quítale el export o bórralo`);
+    }
+  }
+});

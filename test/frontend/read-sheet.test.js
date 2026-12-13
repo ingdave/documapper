@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import ExcelJS from 'exceljs';
 import * as XLSX from 'xlsx';
-import { leerHoja, SHEET_EXTENSIONS } from '../../public/features/data/read-sheet.js';
+import { leerHoja } from '../../public/features/data/read-sheet.js';
+import { SHEET_EXTENSIONS } from '../../public/features/data/sheet-formats.js';
 
 const leer = (contenido, nombre) =>
   leerHoja(nombre, typeof contenido === 'string' ? new TextEncoder().encode(contenido) : new Uint8Array(contenido));

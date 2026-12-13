@@ -164,10 +164,11 @@ public/
 └── vendor/      Librerías y fuentes de terceros, servidas desde el propio dominio
 ```
 
-Dos reglas mantienen el orden, y una prueba automática las verifica (`test/frontend/architecture.test.js`):
+Tres reglas mantienen el orden, y una prueba automática las verifica (`test/frontend/architecture.test.js`):
 
 - Una funcionalidad solo importa de `core/` y `shared/`, nunca de otra funcionalidad. Cuando un paso afecta a otro, el cambio pasa por `core/workflow.js`.
 - `shared/` no depende de `core/` ni de `features/`.
+- Todo `export` lo usa otro archivo (o una prueba). Si nadie lo usa, es código muerto: se borra, o se le quita el `export`.
 
 ### Backend: organizado por capas
 
@@ -202,7 +203,8 @@ routes → middlewares → controllers → services → integrations
 | Servidor | Node.js, Express 4 y multer | Entrega la página y recibe el documento que se convierte a PDF |
 | Conversión a PDF | ConvertAPI | Convierte Word a PDF; se le pide no guardar el archivo |
 | Pruebas | `node --test` y ExcelJS | Prueban el backend y el frontend; ExcelJS crea libros de prueba |
-| Integración continua | GitHub Actions | Ejecuta las pruebas en cada push y pull request hacia `main` |
+| Pruebas de punta a punta | Playwright | Un Chrome real recorre la aplicación como una persona: carga los ejemplos, conecta, genera y descarga (`pnpm test:e2e`, carpeta `e2e/`) |
+| Integración continua | GitHub Actions | Ejecuta las pruebas y las de punta a punta en cada push y pull request hacia `main` |
 | Gestor de paquetes | pnpm | Instala las versiones exactas que fija `pnpm-lock.yaml` |
 | Despliegue | Render | Publica la aplicación en [documapper.onrender.com](https://documapper.onrender.com/) |
 

@@ -24,9 +24,8 @@ export function aceptacion() {
 
 export const hasConsent = () => Boolean(aceptacion());
 
-// guardarAvance: casilla opcional para recordar el trabajo en este navegador (la usa el avance guardado)
-export function aceptar({ guardarAvance = false } = {}) {
-    const nueva = { version: POLITICA_VERSION, fecha: new Date().toISOString(), guardarAvance: Boolean(guardarAvance) };
+// Guarda la aceptación en memoria y, si el navegador lo deja, en localStorage. Devuelve lo guardado.
+function guardar(nueva) {
     enMemoria = nueva;
     try {
         globalThis.localStorage?.setItem(CLAVE, JSON.stringify(nueva));
@@ -34,16 +33,15 @@ export function aceptar({ guardarAvance = false } = {}) {
     return nueva;
 }
 
+// guardarAvance: casilla opcional para recordar el trabajo en este navegador (la usa el avance guardado)
+export function aceptar({ guardarAvance = false } = {}) {
+    return guardar({ version: POLITICA_VERSION, fecha: new Date().toISOString(), guardarAvance: Boolean(guardarAvance) });
+}
+
 // Cambia solo la casilla del avance guardado; la fecha de aceptación se conserva
 export function setGuardarAvance(guardarAvance) {
     const actual = aceptacion();
-    if (!actual) return null;
-    const nueva = { ...actual, guardarAvance: Boolean(guardarAvance) };
-    enMemoria = nueva;
-    try {
-        globalThis.localStorage?.setItem(CLAVE, JSON.stringify(nueva));
-    } catch {}
-    return nueva;
+    return actual && guardar({ ...actual, guardarAvance: Boolean(guardarAvance) });
 }
 
 export const wantsProgressSaved = () => Boolean(aceptacion()?.guardarAvance);

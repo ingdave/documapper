@@ -6,7 +6,7 @@ import { plural } from '../../shared/utils.js';
 import { saveBlob } from '../../shared/files.js';
 import { crearZip } from '../../shared/zip.js';
 import { formatSize } from '../../shared/format.js';
-import { convertAllToPdf, convertToPdf } from './pdf.js';
+import { convertAllToPdf, convertToPdf, pdfName } from './pdf.js';
 import { openViewer, initViewer } from './viewer.js';
 import { motion, enterList, hop, pop } from '../../shared/motion.js';
 
@@ -44,9 +44,6 @@ const PDF_LOGO = '<svg class="file-logo pdf-logo" viewBox="0 0 32 40" aria-hidde
     + '<path fill="#8e1b1b" d="M21 0v7a4 4 0 0 0 4 4h7Z"/>'
     + '<text x="16" y="31" fill="#fff" font-family="Arial, sans-serif" font-size="10" font-weight="700" text-anchor="middle">PDF</text>'
     + '</svg>';
-
-// Nombre que tendrá el PDF: el mismo del Word con otra extensión
-const pdfName = file => file.nombre.replace(/\.docx$/i, '.pdf');
 
 // Botón de solo ícono, con su nombre para el lector de pantalla
 function iconButton(className, title, label, html) {
@@ -98,11 +95,8 @@ function jumpSwap(item, swap) {
         .to(item, { scaleX: 1, scaleY: 1, duration: .5, ease: 'elastic.out(1.1, .35)' });
 }
 
-// Cada documento tiene dos caras que se cambian con un brinco:
-// - Word (frente): logo, nombre, tamaño, «Ver en PDF» y descarga. Toda la cara abre la vista previa;
-// - PDF (atrás, en rojo): logo, nombre .pdf, estado, «Convertir a PDF» o «Descargar PDF» y «Ver en Word».
-// La cara que no se ve queda inerte: no recibe el foco ni la lee el lector de pantalla
-function fileItem(file) {
+// Cara Word (frente): logo, nombre (abre la vista previa), tamaño, «Ver en PDF» y descarga
+function buildWordFace(file) {
     const icon = el('img', 'file-logo');
     icon.src = 'assets/images/wordlogo.png';
     icon.alt = '';
@@ -117,22 +111,41 @@ function fileItem(file) {
     });
     download.addEventListener('pointerenter', () => nudgeArrow(download));
     const toPdf = iconButton('file-action file-to-pdf', 'Ver en PDF', `Ver ${file.nombre} en PDF`, '<i class="bi bi-filetype-pdf" aria-hidden="true"></i>');
-    const frontActions = el('div', 'file-actions');
-    frontActions.append(toPdf, download);
-    const front = el('div', 'file-face file-front');
-    front.append(icon, open, el('span', 'file-size', formatSize(file.blob.size)), frontActions);
+    const actions = el('div', 'file-actions');
+    actions.append(toPdf, download);
+    const face = el('div', 'file-face file-front');
+    face.append(icon, open, el('span', 'file-size', formatSize(file.blob.size)), actions);
+    return { face, toPdf };
+}
 
+// Cara PDF (atrás, en rojo): logo, nombre .pdf, estado, «Convertir a PDF» o «Descargar PDF» y «Ver en Word»
+function buildPdfFace(file) {
     const logo = el('span', 'file-logo-wrap');
     logo.innerHTML = PDF_LOGO;
     const main = el('button', 'pdf-main');
     main.type = 'button';
     const toWord = iconButton('file-action file-to-word', 'Ver en Word', `Volver a ${file.nombre}`, '<i class="bi bi-file-earmark-word" aria-hidden="true"></i>');
-    const backActions = el('div', 'file-actions');
-    backActions.append(main, toWord);
-    const back = el('div', 'file-face file-back');
-    back.append(logo, el('span', 'file-title', pdfName(file)), el('span', 'file-size'), backActions);
-    renderPdfFace(back, file);
+    const actions = el('div', 'file-actions');
+    actions.append(main, toWord);
+    const face = el('div', 'file-face file-back');
+    face.append(logo, el('span', 'file-title', pdfName(file)), el('span', 'file-size'), actions);
+    renderPdfFace(face, file);
+    // Ya convertido, descarga sin volver a enviarlo; si no, primero se confirma el envío
+    main.addEventListener('click', () => {
+        if (file.pdf) {
+            saveBlob(file.pdf.blob, file.pdf.nombre);
+            return;
+        }
+        askPdf(() => convertOne(file, face), main, '¿Enviar este documento para crear el PDF?');
+    });
+    return { face, main, toWord };
+}
 
+// Cada documento tiene dos caras (Word y PDF) que se cambian con un brinco.
+// La cara que no se ve queda inerte: no recibe el foco ni la lee el lector de pantalla
+function fileItem(file) {
+    const { face: front, toPdf } = buildWordFace(file);
+    const { face: back, main, toWord } = buildPdfFace(file);
     const flip = el('div', 'file-flip');
     flip.append(front, back);
     const item = el('li', 'file-item');
@@ -152,14 +165,6 @@ function fileItem(file) {
         showPdf(false);
         toPdf.focus({ preventScroll: true });
     }));
-    // Ya convertido, descarga sin volver a enviarlo; si no, primero se confirma el envío
-    main.addEventListener('click', () => {
-        if (file.pdf) {
-            saveBlob(file.pdf.blob, file.pdf.nombre);
-            return;
-        }
-        askPdf(() => convertOne(file, back), main, '¿Enviar este documento para crear el PDF?');
-    });
     return item;
 }
 
