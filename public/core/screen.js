@@ -75,13 +75,12 @@ export function initStageScrollbar() {
 export function render() {
     const { step, excel, word, busy } = state;
 
-    const { title, lead, info, plainInfo, render: renderStep } = STEPS[step];
+    const { title, lead, info, render: renderStep } = STEPS[step];
     $('stageTitle').textContent = title;
     $('stageLead').textContent = lead || '';
     $('stageLead').hidden = !lead;
     $('stageInfo').textContent = info || '';
     $('stageInfo').hidden = !info;
-    $('stageInfo').classList.toggle('notice-plain', Boolean(plainInfo));
     for (let i = 1; i <= 5; i++) $(`step${i}`).hidden = i !== step;
 
     $('excelEmpty').hidden = Boolean(excel);

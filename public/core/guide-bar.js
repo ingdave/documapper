@@ -61,6 +61,58 @@ function renderBounce(shouldBounce, delay = 0) {
     }
 }
 
+// Solo se escribe lo que cambió, para que el lector de pantalla no lo repita
+function setText(id, text) {
+    if ($(id).textContent !== text) $(id).textContent = text;
+}
+
+// Ícono, título y texto del mensaje. Devuelve true si el mensaje es nuevo:
+// se anuncia con un rebote del ícono, y el título grande también entra rebotando
+function renderMessage(guide) {
+    // Sin título, la barra muestra solo los botones
+    $('guideBox').hidden = !guide.title;
+    const iconClass = `guide-icon bi ${guide.icon || ''}`;
+    const isNewIcon = $('guideIcon').className !== iconClass;
+    const isNewTitle = $('guideTitle').textContent !== (guide.title || '');
+    $('guideIcon').className = iconClass;
+    // big: título grande y en verde, para un mensaje corto sin texto debajo (pasos 4 y 5)
+    $('guideTitle').classList.toggle('guide-title-big', Boolean(guide.big));
+    setText('guideTitle', guide.title || '');
+    setText('guideText', guide.text || '');
+
+    if (state.busy) return false;
+    const isNew = isNewIcon || isNewTitle;
+    if (isNew) pop($('guideIcon'));
+    if (isNewTitle && guide.big) pop($('guideTitle'), { from: .7, rotation: 0, origin: 'left center' });
+    return isNew;
+}
+
+// Los botones de la barra: el principal («Siguiente», «Generar»...), los ZIP y «Empezar de nuevo»
+function renderButtons(guide) {
+    setText('nextButton', guide.action || '');
+    // Botón principal: azul por defecto; verde (ready) cuando todo está bien para seguir;
+    // gris cuando está apagado esperando otra acción (buttons.css, .btn-main:disabled)
+    $('nextButton').classList.toggle('btn-ready', Boolean(guide.ready && guide.run));
+    $('nextButton').hidden = !guide.action;
+    $('nextButton').disabled = !guide.run;
+    $('nextButton').onclick = guide.run || null;
+
+    // menu: 'download' muestra «ZIP en Word» y «ZIP en PDF» (paso 5). Si hay otro botón principal
+    // (action o resetMain), pasan a segundo plano. Sin action, no hay botón «Siguiente»
+    const showMenu = guide.menu === 'download';
+    $('downloadMenu').hidden = !showMenu;
+    const zipQuiet = Boolean(guide.action || guide.resetMain);
+    ['downloadDocx', 'downloadPdf'].forEach(id => {
+        $(id).classList.toggle('btn-main', showMenu && !zipQuiet);
+        $(id).classList.toggle('btn-quiet', showMenu && zipQuiet);
+    });
+
+    // resetMain: «Empezar de nuevo» es el botón principal (al terminar el paso 5)
+    $('resetButton').classList.toggle('btn-main', Boolean(guide.resetMain));
+    $('resetButton').classList.toggle('btn-danger-main', Boolean(guide.resetMain));
+    $('resetButton').classList.toggle('btn-quiet', !guide.resetMain);
+}
+
 export function renderGuide() {
     // Antes de cargar el Excel no hace falta: la zona de carga ya indica qué hacer
     const isStart = state.step === 1 && !state.excel && !state.busy;
@@ -73,40 +125,8 @@ export function renderGuide() {
     const guide = getGuide();
     $('actionBar').dataset.tone = guide.tone;
     renderBusy();
-    // Sin título, la barra muestra solo los botones
-    $('guideBox').hidden = !guide.title;
-    const iconClass = `guide-icon bi ${guide.icon || ''}`;
-    const isNewIcon = $('guideIcon').className !== iconClass;
-    const isNewTitle = $('guideTitle').textContent !== (guide.title || '');
-    $('guideIcon').className = iconClass;
-    // big: título grande y en verde, para un mensaje corto sin texto debajo (pasos 4 y 5)
-    $('guideTitle').classList.toggle('guide-title-big', Boolean(guide.big));
-    // Solo se escribe lo que cambió, para que el lector de pantalla no lo repita
-    [['guideTitle', guide.title || ''], ['guideText', guide.text || ''], ['nextButton', guide.action || '']].forEach(([id, text]) => {
-        if ($(id).textContent !== text) $(id).textContent = text;
-    });
-    // Un mensaje nuevo se anuncia con un rebote del ícono; el título grande también entra rebotando
-    if (!state.busy && (isNewIcon || isNewTitle)) pop($('guideIcon'));
-    if (!state.busy && isNewTitle && guide.big) pop($('guideTitle'), { from: .7, rotation: 0, origin: 'left center' });
-    // Después del rebote de entrada (.55 s), si hubo uno
-    renderBounce(Boolean(guide.bounce), !state.busy && (isNewIcon || isNewTitle) ? .6 : 0);
-    // Botón principal: azul por defecto; verde (ready) cuando todo está bien para seguir;
-    // gris cuando está apagado esperando otra acción (buttons.css, .btn-main:disabled)
-    $('nextButton').classList.toggle('btn-ready', Boolean(guide.ready && guide.run));
-    // menu: 'download' muestra «ZIP en Word» y «ZIP en PDF» (paso 5). Si hay otro botón principal
-    // (action o resetMain), pasan a segundo plano. Sin action, no hay botón «Siguiente»
-    const showMenu = guide.menu === 'download';
-    $('downloadMenu').hidden = !showMenu;
-    const zipQuiet = Boolean(guide.action || guide.resetMain);
-    ['downloadDocx', 'downloadPdf'].forEach(id => {
-        $(id).classList.toggle('btn-main', showMenu && !zipQuiet);
-        $(id).classList.toggle('btn-quiet', showMenu && zipQuiet);
-    });
-    // resetMain: «Empezar de nuevo» es el botón principal (al terminar el paso 5)
-    $('resetButton').classList.toggle('btn-main', Boolean(guide.resetMain));
-    $('resetButton').classList.toggle('btn-danger-main', Boolean(guide.resetMain));
-    $('resetButton').classList.toggle('btn-quiet', !guide.resetMain);
-    $('nextButton').hidden = !guide.action;
-    $('nextButton').disabled = !guide.run;
-    $('nextButton').onclick = guide.run || null;
+    const isNewMessage = renderMessage(guide);
+    // El brinco continuo empieza después del rebote de entrada (.55 s), si hubo uno
+    renderBounce(Boolean(guide.bounce), isNewMessage ? .6 : 0);
+    renderButtons(guide);
 }
