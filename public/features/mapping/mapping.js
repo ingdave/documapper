@@ -156,7 +156,7 @@ export function renderMapping() {
     $('previewPrev').disabled = state.previewIndex === 0;
     $('previewNext').disabled = state.previewIndex === rows.length - 1;
 
-    const hasTemplate = showTemplate();
+    const hasTemplate = copyTemplatePages();
     $('mapDoc').hidden = !hasTemplate;
     $('previewData').hidden = hasTemplate;
     if (hasTemplate) {
@@ -168,10 +168,10 @@ export function renderMapping() {
 }
 
 // Copia la plantilla dibujada en el paso 2 (#wordPages) una sola vez por plantilla;
-// luego solo se cambian los datos
+// luego solo se cambian los datos. Devuelve false si el paso 2 todavía no la dibuja.
 let copiedFor = null;
 
-function showTemplate() {
+function copyTemplatePages() {
     if (copiedFor === state.word) return true;
     if (!copyPages($('wordPages'), $('mapPages'))) {
         $('mapPages').shadowRoot?.replaceChildren();
