@@ -6,6 +6,10 @@ downloads/
 dist/
 .env
 
+# Resultados de las pruebas E2E (pnpm test:e2e)
+e2e/.resultados/
+e2e/.informe/
+
 # Solo usamos pnpm: los lockfiles de otros gestores no entran al repo
 package-lock.json
 yarn.lock
