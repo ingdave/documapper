@@ -54,9 +54,10 @@ export async function generarLote(plantilla, rows, opciones, alAvanzar = () => {
     const failed = [];
 
     for (let i = 0; i < rows.length; i++) {
+        const row = rows[i] || {};
         try {
-            const { bytes } = generar(rows[i] || {});
-            const nombre = buildFilename(rows[i] || {}, i, opciones);
+            const { bytes } = generar(row);
+            const nombre = buildFilename(row, i, opciones);
             porNombre.set(nombre.toLowerCase(), crearEntrada(nombre, bytes, DOCX));
         } catch {
             failed.push(i + 1);

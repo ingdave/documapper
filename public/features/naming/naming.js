@@ -5,24 +5,24 @@ import { render } from '../../core/screen.js';
 import { showDownloads } from '../../core/workflow.js';
 import { $, el, addOption } from '../../shared/dom.js';
 import { plural } from '../../shared/utils.js';
-import { MONTHS, cleanPrefix, buildFilename as filenameFor } from '../../shared/format.js';
+import { MONTHS, cleanPrefix, buildFilename } from '../../shared/format.js';
 import { generarLote } from './generate.js';
 
-const nameOptions = (column = $('filenameColumnSelect').value) => ({
-    column,
+// Columna elegida en «¿Qué columna distingue cada archivo?», o '' si todavía no se eligió
+const chosenColumn = () => $('filenameColumnSelect').value;
+
+// Lo que define el nombre de cada archivo, tal como está en el formulario
+const nameOptions = () => ({
+    column: chosenColumn(),
     prefix: $('initialNameInput').value,
     month: $('monthSelect').value
 });
 
-const buildFilename = (row, index, column) => filenameFor(row, index, nameOptions(column));
-
 // Windows no distingue mayúsculas en los nombres: «Ana» y «ana» chocan
-function countUniqueNames(column) {
-    return new Set(state.excel.rows.map((row, index) => buildFilename(row, index, column).toLowerCase())).size;
+function countUniqueNames() {
+    const options = nameOptions();
+    return new Set(state.excel.rows.map((row, index) => buildFilename(row, index, options).toLowerCase())).size;
 }
-
-// Columna elegida en «¿Qué columna distingue cada archivo?», o '' si todavía no se eligió
-const chosenColumn = () => $('filenameColumnSelect').value;
 
 // La lista empieza en «Selecciona una opción»: «Generar» queda apagado hasta elegir una columna.
 // Si ya había una elegida y sigue en el Excel, se conserva
@@ -56,7 +56,8 @@ export function renderNames() {
     // Solo avisa si hay caracteres que no se pueden usar; vacío, el nombre va sin prefijo
     $('prefixHint').hidden = typed.trim() === cleanPrefix(typed);
 
-    const items = rows.slice(0, 4).map((row, index) => fileRow(buildFilename(row, index)));
+    const options = nameOptions();
+    const items = rows.slice(0, 4).map((row, index) => fileRow(buildFilename(row, index, options)));
     if (rows.length > items.length) items.push(el('li', 'more', `y ${rows.length - items.length} más`));
     $('namePreview').replaceChildren(...items);
     $('nameCount').textContent = plural(rows.length, 'elemento', 'elementos');
