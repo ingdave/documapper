@@ -7,6 +7,9 @@ import { consentHeaders } from '../../shared/consent.js';
 const API_BASE = '/api';
 const PDF_PARALLEL = 4;
 
+// Nombre que tendrá el PDF: el mismo del Word con otra extensión
+export const pdfName = file => file.nombre.replace(/\.docx$/i, '.pdf');
+
 // Convierte un documento en el servidor. Viaja con un nombre neutro, nunca con el real.
 // El PDF queda guardado en file.pdf: si ya se convirtió, no se vuelve a enviar
 export async function convertToPdf(file) {
@@ -28,7 +31,7 @@ async function requestPdf(file) {
         const data = await response.json().catch(() => null);
         throw new Error(data?.error || 'No se pudo convertir a PDF, espera un momento e inténtalo de nuevo.');
     }
-    return crearEntrada(file.nombre.replace(/\.docx$/i, '.pdf'), new Uint8Array(await response.arrayBuffer()), 'application/pdf');
+    return crearEntrada(pdfName(file), new Uint8Array(await response.arrayBuffer()), 'application/pdf');
 }
 
 // Convierte varios a la vez, como máximo PDF_PARALLEL, y conserva el orden
